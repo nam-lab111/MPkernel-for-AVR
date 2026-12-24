@@ -1,6 +1,6 @@
 # MP8 Microkernel
 
-MP8 là microkernel nhỏ cho các vi điều khiển AVR. Kernel cung cấp lập lịch
+MP8 là microkernel nhỏ mã nguồn mở cho các vi điều khiển AVR. Kernel cung cấp lập lịch
 round-robin có ngắt, IPC giữa các tiến trình, cấp phát SRAM và VFS để ứng dụng
 gửi yêu cầu đến driver qua các handle logic.
 
