@@ -1,6 +1,6 @@
-# MP8 Microkernel
+# MPkernel AVR
 
-MP8 is a compact AVR microkernel with preemptive round-robin scheduling.
+MPkernel is a compact AVR microkernel with preemptive round-robin scheduling.
 It provides processes, IPC, SRAM allocation, a logical-handle VFS, and a
 small POSIX-style API. Startup services can be enabled or disabled in EEPROM.
 
