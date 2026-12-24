@@ -5,6 +5,8 @@
  * Created on Ng�y 10 th�ng 12 n?m 2026, 00:32
  */
 
+//Đây là nơi lập trình ứng dụng, bên dưới là các mã lệnh điều khiển ví dụ nhẹ
+//This is where application programming takes place, below are example control commands
 
 #include <stdint.h>
 #include "hal_avr.h"
@@ -12,6 +14,8 @@
 #include "vfs.h"
 #include "ramdisk.h"
 
+//Toàn bộ lệnh ví dụ dưới đây đều dùng VFS để điều khiển các bóng LED theo chân GPIO
+//All the example commands below use VFS to control LEDs via GPIO pins
 static void app_blink_pb0(void) {
     k_sleep(20);
 
@@ -40,7 +44,14 @@ static void led_2(void) {
         k_sleep(300);
     }
 }
+//Kết thúc ví dụ
+//End of example
 
+
+//Đăng ký lệnh khởi động dùng hàm AUTO_REGISTER_APP("mã (ID) tiến trình", "hàm", "số ô nhớ cần dùng cho tiến trình").
+//Registration of startup commands using the AUTO_REGISTER_APP("process ID", "function", "amount of memory required for the process").
+//Lưu ý: đối với tiến trình đăng ký tại tệp C này, đều dùng mã ID 0x02xxU, còn đối với PID 1 thì dùng những mã đã định nghĩa trong ramdisk.h.
+//Note: For the registration process in this C file, the ID code 0x02xxU is used, whereas for PID 1, the codes defined in ramdisk.h are used.
 AUTO_REGISTER_APP(0x0201U, app_blink_pb0, 80);
 AUTO_REGISTER_APP(0x0202U, led_1, 80);
 AUTO_REGISTER_APP(0x0203U, led_2, 80);
