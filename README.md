@@ -1,29 +1,48 @@
 # MP8 Microkernel
 
-MP8 là microkernel nhỏ mã nguồn mở cho các vi điều khiển AVR. Kernel cung cấp lập lịch
-round-robin có ngắt, IPC giữa các tiến trình, cấp phát SRAM và VFS để ứng dụng
-gửi yêu cầu đến driver qua các handle logic.
+MP8 is a compact AVR microkernel with preemptive round-robin scheduling.
+It provides processes, IPC, SRAM allocation, a logical-handle VFS, and a
+small POSIX-style API. Startup services can be enabled or disabled in EEPROM.
 
-## Build firmware
+## Features
+
+- Process scheduling, sleep, and termination
+- IPC message queues and VFS driver requests
+- GPIO and peripheral drivers addressed by logical handles
+- UART shell for process, memory, log, and startup-service management
+
+## Build
+
+Check for the AVR compiler first:
 
 ```sh
-make                         # Mặc định: ATmega32A
-make MCU=atmega328p           # Chọn MCU khác
-make matrix                   # Build tất cả target được hỗ trợ
+avr-gcc --version
 ```
 
-Các MCU hỗ trợ: `atmega16`, `atmega32a`, `atmega328p`, `atmega2560`.
-Firmware được tạo trong `build/<mcu>/firmware.hex`.
+Only if it is missing on Debian/Ubuntu, install the toolchain:
 
-## Dùng VFS
+```sh
+sudo apt install gcc-avr avr-libc binutils-avr
+```
 
-Handle VFS là mã logic ổn định, không phải địa chỉ thanh ghi phần cứng. Driver
-đăng ký handle bằng `vfs_bind()`; ứng dụng gửi yêu cầu qua `vfs_request()`.
-Handle và lệnh được khai báo trong `include/vfs.h`. Giá trị trả về `true` của
-`vfs_request()` chỉ cho biết yêu cầu đã được gửi qua IPC, không đảm bảo driver
-đã hoàn tất thao tác.
+Then build:
 
-Ví dụ bật LED trên chân PORTD số 7:
+```sh
+make                         # Default: ATmega32A
+make MCU=atmega328p           # Select a target
+make matrix                   # Build all supported targets
+```
+
+Targets: `atmega16`, `atmega32a`, `atmega328p`, `atmega2560`.
+Output: `build/<mcu>/firmware.hex`.
+
+## VFS quick start
+
+VFS handles are stable logical IDs, not hardware register addresses. Drivers
+register a handle with `vfs_bind()`; clients send requests with `vfs_request()`.
+See `include/vfs.h` for handles and commands.
+
+Example: set PORTD pin 7 high (use `0` to set it low):
 
 ```c
 #include "vfs.h"
@@ -32,7 +51,13 @@ bool sent = vfs_request(HEX_DEV_PORTD, VFS_CMD_WRITE,
                         VFS_GPIO_PIN(7), 1);
 ```
 
-Đổi đối số cuối thành `0` để tắt chân. Với GPIO, `arg1` là mask chân và
-`arg2` là mức đầu ra; driver chỉ tác động lên các chân được phép theo cấu hình
-board. Muốn đọc GPIO, gửi `VFS_CMD_READ`; driver phản hồi qua IPC bằng
-`VFS_CMD_REPLY`. Các driver khác có thể định nghĩa ý nghĩa tham số riêng.
+For GPIO, `arg1` is a pin mask and `arg2` is the output level. A `true` return
+means the request was queued through IPC, not that the operation completed.
+For reads, the driver replies with `VFS_CMD_REPLY`; response parameters are
+driver-specific.
+
+## Shell
+
+On targets with the shell enabled, connect to UART at **38400 baud** and type
+`help`. Useful commands include `ps`, `mem`, `dmesg`, `apps`, `enable <hex-id>`,
+`disable <hex-id>`, `kill <pid>`, and `reboot`.
