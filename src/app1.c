@@ -17,9 +17,12 @@
 //Toàn bộ lệnh ví dụ dưới đây đều dùng VFS để điều khiển các bóng LED theo chân GPIO
 //All the example commands below use VFS to control LEDs via GPIO pins
 static void app_blink_pb0(void) {
+    //Ở đây dùng k_sleep(); của hệ thống làm Tick, nếu không thích thì dùng hàm delay bình thường
+    //Here, `k_sleep()` (based on system ticks) is used; if you prefer otherwise, you can simply use a standard delay function.
     k_sleep(20);
-
     while (1) {
+        //Ở đây bạn không thích hoặc thích dùng VFS đều đc, không ép buộc, nhưng hãy nhớ cận thận
+        //Here, you can use VFS or not, no obligation, but please be careful
         vfs_request(HEX_DEV_PORTB, VFS_CMD_IOCTL, 0, HAL_LED_PIN_MASK);
         k_sleep(250);
     }
