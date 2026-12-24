@@ -61,3 +61,6 @@ driver-specific.
 On targets with the shell enabled, connect to UART at **38400 baud** and type
 `help`. Useful commands include `ps`, `mem`, `dmesg`, `apps`, `enable <hex-id>`,
 `disable <hex-id>`, `kill <pid>`, and `reboot`.
+
+## No Shell
+The file `app1.c` located in the `src/` directory allows for controlling the device without relying on the command line (note that the current command-line interface does not yet support hardware control commands). All instructions are provided within the `.c` file itself.
