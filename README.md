@@ -36,7 +36,7 @@ make matrix                   # Build all supported targets
 Targets: `atmega16`, `atmega32a`, `atmega328p`, `atmega2560`.
 Output: `build/<mcu>/firmware.hex`.
 
-## VFS quick start
+## VFS Use
 
 VFS handles are stable logical IDs, not hardware register addresses. Drivers
 register a handle with `vfs_bind()`; clients send requests with `vfs_request()`.
