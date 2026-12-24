@@ -66,7 +66,8 @@ The file `app1.c` located in the `src/` directory allows for controlling the dev
 ## Result
 
 Boot Log: 
-` MPKernel 0.25beta (avr-gcc 7.3.0) #1 PREEMPT Dec 24 2026 23:21:46
+
+  ```MPKernel 0.25beta (avr-gcc 7.3.0) #1 PREEMPT Dec 24 2026 23:21:46
   CPU: Arduino Uno/Nano (ATmega328P) | ActiveOSCCAL=0xCB | AVR_ARCH=5
   Boot Regs: SP=0x08F9 SREG=0x02 ResetCause=0x00 []
   Sys Regs: TIMSK0=0x00 UBRR=0x0019
@@ -100,5 +101,5 @@ Boot Log:
   disable <hex-id>     disable service on next boot
   clear                clear terminal
   exit                 stop this shell
-  vsh> `
+  vsh> ```
 
