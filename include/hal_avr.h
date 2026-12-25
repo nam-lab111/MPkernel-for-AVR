@@ -469,6 +469,7 @@ static inline void hal_eeprom_update_byte(uint16_t addr, uint8_t value) {
 static inline void hal_watchdog_disable(void) {
     uint8_t sreg = SREG;
     cli();
+    HAL_RESET_CAUSE_REG &= (uint8_t)~((1 << HAL_RESET_WATCHDOG_BIT));
     HAL_WDT_CONTROL_REG = (1 << HAL_WDT_CHANGE_BIT) | (1 << WDE);
     HAL_WDT_CONTROL_REG = 0;
     SREG = sreg;
@@ -476,6 +477,7 @@ static inline void hal_watchdog_disable(void) {
 
 static inline void hal_watchdog_reset(void) {
     cli();
+    asm volatile ("wdr");
     HAL_WDT_CONTROL_REG = (1 << HAL_WDT_CHANGE_BIT) | (1 << WDE);
     HAL_WDT_CONTROL_REG = (1 << WDE);
     for (;;) {
