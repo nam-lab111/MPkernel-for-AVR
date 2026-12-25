@@ -130,7 +130,7 @@ void srv_tmpfs_ramdisk(void) {
             uint16_t val = ext_ram_read_block(target_blk);
             k_ipc_send(msg.sender_pid, VFS_CMD_REPLY, val, 0);
         } else if (msg.type == VFS_CMD_IOCTL) {
-            k_ipc_send(msg.sender_pid, VFS_CMD_REPLY, free_ext_blocks, 0);
+            k_ipc_send(msg.sender_pid, VFS_CMD_REPLY, free_ext_blocks, total_blocks);
         }
     }
 }
