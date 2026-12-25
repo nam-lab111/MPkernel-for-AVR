@@ -10,8 +10,17 @@
 #define BLOCK_SIZE_BYTES    2U
 #define BITMAP_SIZE_BYTES   ((TOTAL_MEM_BLOCKS + 7U) / 8U)
 
-#if HAL_EEPROM_SIZE_BYTES < TOTAL_MEM_BLOCKS
+#ifndef HAL_EEPROM_PER_BLOCK_STATUS
+#define HAL_EEPROM_PER_BLOCK_STATUS 1U
+#endif
+
+#if HAL_EEPROM_PER_BLOCK_STATUS && HAL_EEPROM_SIZE_BYTES < TOTAL_MEM_BLOCKS
 #error "Internal EEPROM must have at least one byte per SRAM block"
+#endif
+
+#if !HAL_EEPROM_PER_BLOCK_STATUS && \
+    HAL_EEPROM_BLOCK_MAP_BASE + BITMAP_SIZE_BYTES > HAL_EEPROM_SIZE_BYTES
+#error "Block metadata exceeds internal EEPROM capacity"
 #endif
 
 #define EE_BLOCK_GOOD       0x00    
