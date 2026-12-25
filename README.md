@@ -58,7 +58,7 @@ driver-specific.
 
 ## Shell
 
-On devices with the shell enabled, connect to the UART at a baud rate of **38400** and enter `help` to view detailed commands.
+On devices with the shell enabled, connect to the UART at a baud rate of **38400** and enter `help` to view detailed commands. `memstat` (also available as `mem`) reports internal SRAM reserved/user/allocated/free/bad cells and, when mounted, SPI SRAM capacity and server-reported free data.
 
 ## No Shell
 The file `app1.c` located in the `src/` directory allows for controlling the device without relying on the command line (note that the current command-line interface does not yet support hardware control commands). All instructions are provided within the `.c` file itself.
@@ -90,7 +90,7 @@ Boot Log:
       vsh> help
       help                 show commands
       ps                   list processes
-      mem                  show SRAM use
+      memstat / mem        show internal and SPI SRAM status
       uptime               show low 16-bit tick count
       dmesg                show recent kernel log
       debug/dgb [on|off]   dump debug data or toggle dmesg echo
