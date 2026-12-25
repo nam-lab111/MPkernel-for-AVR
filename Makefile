@@ -21,7 +21,7 @@ ELF := $(OBJ_DIR)/firmware.elf
 HEX := $(OBJ_DIR)/firmware.hex
 
 .PHONY: all size matrix clean help check-toolchain \
-	atmega16 atmega32a atmega328p atmega2560
+	atmega16 atmega32a atmega328p atmega1284p atmega2560
 
 all: check-toolchain $(HEX) size
 
@@ -45,7 +45,7 @@ check-toolchain:
 	@test -x "$(AVR_SIZE)" || { echo "avr-size not found; set AVR_SIZE or AVR_TOOLCHAIN_DIR"; exit 1; }
 
 matrix:
-	@set -e; for target in atmega16 atmega32a atmega328p atmega2560; do \
+	@set -e; for target in atmega16 atmega32a atmega328p atmega1284p atmega2560; do \
 		$(MAKE) --no-print-directory MCU=$$target all; \
 	done
 
@@ -58,6 +58,9 @@ atmega32a:
 atmega328p:
 	$(MAKE) MCU=atmega328p all
 
+atmega1284p:
+	$(MAKE) MCU=atmega1284p all
+
 atmega2560:
 	$(MAKE) MCU=atmega2560 all
 
@@ -65,7 +68,7 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 help:
-	@echo "make [MCU=atmega32a|atmega16|atmega328p|atmega2560]"
+	@echo "make [MCU=atmega32a|atmega16|atmega328p|atmega1284p|atmega2560]"
 	@echo "make matrix   Build all supported MCUs"
 	@echo "make clean    Remove generated build outputs"
 
