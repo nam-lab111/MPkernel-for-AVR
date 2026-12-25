@@ -177,6 +177,50 @@
     #define HAL_GPIO_PORTL_VALID_MASK 0xFFU
     #define HAL_GPIO_PORTL_RESERVED_MASK 0x00U
     #define HAL_LED_PIN_MASK    0x80U // D13 (PB7 trên Mega 2560)
+#elif defined(__AVR_ATmega1284P__) || defined(__AVR_ATmega1284__)
+    #define HAL_BOARD_NAME      "ATmega1284/P"
+    #define HAL_UBRRH           UBRR0H
+    #define HAL_UBRRL           UBRR0L
+    #define HAL_UCSRA           UCSR0A
+    #define HAL_UCSRB           UCSR0B
+    #define HAL_UCSRC           UCSR0C
+    #define HAL_UDR             UDR0
+    #define HAL_RXC_BIT         RXC0
+    #define HAL_UDRE_BIT        UDRE0
+    #define HAL_TXEN_BIT        TXEN0
+    #define HAL_RXEN_BIT        RXEN0
+    #define HAL_UCSZ_INIT       ((1 << UCSZ01) | (1 << UCSZ00))
+    #define HAL_TIMSK0          TIMSK0
+    #define HAL_TCCR0_INIT()    do { TCCR0B = (1 << CS01) | (1 << CS00); } while(0)
+    #define HAL_EE_BUSY_BIT     EEPE
+    #define HAL_EE_MASTER_BIT   EEMPE
+    #define HAL_EE_WRITE_BIT    EEPE
+    #define HAL_RESET_CAUSE_REG MCUSR
+    #define HAL_WDT_CONTROL_REG WDTCSR
+    #define HAL_WDT_CHANGE_BIT  WDCE
+    #define HAL_SPI_DDR         DDRB
+    #define HAL_SPI_PORT        PORTB
+    #define HAL_SPI_SS          PB4
+    #define HAL_SPI_MOSI        PB5
+    #define HAL_SPI_MISO        PB6
+    #define HAL_SPI_SCK         PB7
+    #define HAL_SPI_RESERVED_MASK 0xF0U
+    #define HAL_I2C_PORT        PORTC
+    #define HAL_I2C_SCL         PC0
+    #define HAL_I2C_SDA         PC1
+    #define HAL_GPIO_PORTA_VALID_MASK 0xFFU
+    #define HAL_GPIO_PORTA_RESERVED_MASK 0x00U
+    #define HAL_GPIO_PORTB_VALID_MASK 0xFFU
+    #define HAL_GPIO_PORTB_RESERVED_MASK 0xF0U
+    #define HAL_GPIO_PORTC_VALID_MASK 0xFFU
+    #define HAL_GPIO_PORTC_RESERVED_MASK 0x03U
+    #define HAL_GPIO_PORTD_VALID_MASK 0xFFU
+    #define HAL_GPIO_PORTD_RESERVED_MASK 0x0FU
+    #define HAL_GPIO_PORTD_LED1_MASK (1U << PD7)
+    #define HAL_GPIO_PORTD_LED2_MASK (1U << PD6)
+    #define HAL_LED_PIN_MASK    0x01U
+    #define HAL_EEPROM_PER_BLOCK_STATUS 0U
+    #define HAL_EEPROM_BLOCK_MAP_BASE 64U
 #else
     #error "kernelhal: No support!"
 #endif
