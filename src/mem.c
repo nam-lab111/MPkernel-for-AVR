@@ -13,11 +13,33 @@ vostok_mem_core_t k_mem __attribute__((section(".noinit")));
 #endif
 
 static uint8_t hw_eeprom_read(uint16_t addr) {
+#if HAL_EEPROM_PER_BLOCK_STATUS
     return hal_eeprom_read_byte(addr);
+#else
+    uint16_t map_addr = HAL_EEPROM_BLOCK_MAP_BASE + (addr >> 3);
+    uint8_t map_bit = (uint8_t)(1U << (addr & 0x07U));
+    return (hal_eeprom_read_byte(map_addr) & map_bit) ?
+           EE_BLOCK_BAD : EE_BLOCK_GOOD;
+#endif
 }
 
 static void hw_eeprom_update(uint16_t addr, uint8_t val) {
+#if HAL_EEPROM_PER_BLOCK_STATUS
     hal_eeprom_update_byte(addr, val);
+#else
+    if (val == EE_BLOCK_KERNEL) {
+        return;
+    }
+    uint16_t map_addr = HAL_EEPROM_BLOCK_MAP_BASE + (addr >> 3);
+    uint8_t map_bit = (uint8_t)(1U << (addr & 0x07U));
+    uint8_t map = hal_eeprom_read_byte(map_addr);
+    if (val == EE_BLOCK_BAD) {
+        map |= map_bit;
+    } else {
+        map &= (uint8_t)~map_bit;
+    }
+    hal_eeprom_update_byte(map_addr, map);
+#endif
 }
 
 static inline void bitmap_set(uint16_t blk) {
