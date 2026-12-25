@@ -7,11 +7,13 @@
 #include <string.h>
 
 #include "hal_avr.h"
+#include "basicipc.h"
 #include "dmesg.h"
 #include "mem.h"
 #include "posix_compat.h"
 #include "ramdisk.h"
 #include "sched.h"
+#include "vfs.h"
 
 #define SHELL_LINE_BYTES  48U
 #define SHELL_MAX_PROCS   12U
@@ -186,16 +188,93 @@ static void shell_print_processes(proc_info_t *processes) {
 }
 
 static void shell_print_memory(void) {
-    uint16_t total_blocks = TOTAL_MEM_BLOCKS - (k_mem.kernel_end_block + 1U);
-    uint16_t used_blocks = total_blocks - k_mem.free_blocks;
+    uint16_t total_blocks = TOTAL_MEM_BLOCKS;
+    uint16_t reserved_blocks = k_mem.kernel_end_block + 1U;
+    uint16_t user_blocks = total_blocks - reserved_blocks;
+    uint16_t allocatable_blocks = user_blocks - k_mem.bad_blocks;
+    uint16_t used_blocks = allocatable_blocks - k_mem.free_blocks;
 
-    k_puts_P(PSTR("SRAM user: "));
+    k_puts_P(PSTR("Internal SRAM: "));
+    k_put_num((uint16_t)HAL_SRAM_SIZE_BYTES);
+    k_puts_P(PSTR(" B ("));
     k_put_num(total_blocks);
-    k_puts_P(PSTR(" cells, "));
+    k_puts_P(PSTR(" cells x 2 B)\n"));
+    k_puts_P(PSTR("  Kernel/config reserved: "));
+    k_put_num((uint16_t)(reserved_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
+    k_put_num(reserved_blocks);
+    k_puts_P(PSTR(" cells)\n"));
+    k_puts_P(PSTR("  User region: "));
+    k_put_num((uint16_t)(user_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
+    k_put_num(user_blocks);
+    k_puts_P(PSTR(" cells)\n"));
+    k_puts_P(PSTR("  Allocated: "));
+    k_put_num((uint16_t)(used_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
     k_put_num(used_blocks);
-    k_puts_P(PSTR(" used, "));
+    k_puts_P(PSTR(" cells, "));
+    k_put_num((uint16_t)(((uint32_t)used_blocks * 100UL) /
+                         (allocatable_blocks == 0 ? 1U : allocatable_blocks)));
+    k_puts_P(PSTR("% of usable)\n"));
+    k_puts_P(PSTR("  Free: "));
+    k_put_num((uint16_t)(k_mem.free_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
     k_put_num(k_mem.free_blocks);
-    k_puts_P(PSTR(" free cells\n"));
+    k_puts_P(PSTR(" cells)\n"));
+    k_puts_P(PSTR("  Bad: "));
+    k_put_num((uint16_t)(k_mem.bad_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
+    k_put_num(k_mem.bad_blocks);
+    k_puts_P(PSTR(" cells)\n"));
+}
+
+static void shell_print_spi_memory(void) {
+    uint8_t server_pid = vfs_lookup(HEX_DEV_TMPFS_RAM);
+    if (server_pid == 0) {
+        k_puts_P(PSTR("SPI SRAM: not mounted\n"));
+        return;
+    }
+    if (!vfs_request(HEX_DEV_TMPFS_RAM, VFS_CMD_IOCTL, 0, 0)) {
+        k_puts_P(PSTR("SPI SRAM: status request failed\n"));
+        return;
+    }
+
+    ipc_msg_t reply;
+    if (!k_ipc_recv_from(server_pid, VFS_CMD_REPLY, &reply)) {
+        k_puts_P(PSTR("SPI SRAM: status reply unavailable\n"));
+        return;
+    }
+    uint16_t total_blocks = reply.arg2;
+    uint16_t metadata_blocks = (total_blocks >> 4) + 1U;
+    if (total_blocks < metadata_blocks || reply.arg1 > total_blocks - metadata_blocks) {
+        k_puts_P(PSTR("SPI SRAM: invalid status reply\n"));
+        return;
+    }
+
+    uint16_t data_blocks = total_blocks - metadata_blocks;
+    k_puts_P(PSTR("SPI SRAM: "));
+    k_put_num((uint16_t)(total_blocks / 512U));
+    k_puts_P(PSTR(" KB ("));
+    k_put_num(total_blocks);
+    k_puts_P(PSTR(" cells)\n"));
+    k_puts_P(PSTR("  Metadata: "));
+    k_put_num(metadata_blocks);
+    k_puts_P(PSTR(" cells; data area: "));
+    k_put_num((uint16_t)(data_blocks * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
+    k_put_num(data_blocks);
+    k_puts_P(PSTR(" cells)\n"));
+    k_puts_P(PSTR("  Free data (server reported): "));
+    k_put_num((uint16_t)(reply.arg1 * BLOCK_SIZE_BYTES));
+    k_puts_P(PSTR(" B ("));
+    k_put_num(reply.arg1);
+    k_puts_P(PSTR(" cells)\n"));
+}
+
+static void shell_print_memstat(void) {
+    shell_print_memory();
+    shell_print_spi_memory();
 }
 
 static void shell_print_apps(void) {
@@ -278,7 +357,7 @@ static void shell_print_help(void) {
     k_puts_P(PSTR(
         "help                 show commands\n"
         "ps                   list processes\n"
-        "mem                  show SRAM use\n"
+        "memstat / mem        show internal and SPI SRAM status\n"
         "uptime               show low 16-bit tick count\n"
         "dmesg                show recent kernel log\n"
         "debug/dgb [on|off]   dump debug data or toggle dmesg echo\n"
@@ -308,7 +387,9 @@ static bool shell_execute(char *line, proc_info_t *processes) {
             shell_print_processes(processes);
         }
     } else if (strcmp(command, "mem") == 0) {
-        shell_print_memory();
+        shell_print_memstat();
+    } else if (strcmp(command, "memstat") == 0) {
+        shell_print_memstat();
     } else if (strcmp(command, "uptime") == 0) {
         k_put_num((uint16_t)k_posix_clock_ticks());
         k_puts_P(PSTR(" ticks\n"));
