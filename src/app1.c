@@ -50,7 +50,6 @@ static void led_2(void) {
 //Kết thúc ví dụ
 //End of example
 
-
 //Đăng ký lệnh khởi động dùng hàm AUTO_REGISTER_APP("mã (ID) tiến trình", "hàm", "số ô nhớ cần dùng cho tiến trình").
 //Registration of startup commands using the AUTO_REGISTER_APP("process ID", "function", "amount of memory required for the process").
 //Lưu ý: đối với tiến trình đăng ký tại tệp C này, đều dùng mã ID 0x02xxU, còn đối với PID 1 thì dùng những mã đã định nghĩa trong ramdisk.h.
