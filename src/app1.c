@@ -24,7 +24,7 @@ static void app_blink_pb0(void) {
         //Ở đây bạn không thích hoặc thích dùng VFS đều đc, không ép buộc, nhưng hãy nhớ cận thận
         //Here, you can use VFS or not, no obligation, but please be careful
         vfs_request(HEX_DEV_PORTB, VFS_CMD_IOCTL, 0, HAL_LED_PIN_MASK);
-        k_sleep(250);
+        k_sleep(150);
     }
 }
 
